@@ -48,4 +48,4 @@ Commit messages and pull request titles follow [Conventional Commits](https://ww
 - `chore:` for tooling, CI and dev dependencies.
 - `docs:` for documentation.
 
-Pull requests are merged by squash or rebase. A squash merge uses the pull request title as the commit message, and a rebase merge keeps every commit, so the title and every commit must be conventional commits. `.github/workflows/pr-conventional-title.yml` checks the title. release-please creates the releases, and the publish workflow moves the major version tag (`v1`) to each release.
+Pull requests are merged by squash, with the pull request title as the commit message, so the title must be a conventional commit. `.github/workflows/pr-conventional-title.yml` checks the title. release-please creates the releases, and the publish workflow moves the major version tag (`v1`) to each release.

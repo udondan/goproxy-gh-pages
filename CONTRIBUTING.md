@@ -1,0 +1,51 @@
+# Contributing
+
+## Setup
+
+[mise](https://mise.jdx.dev/) installs [uv](https://docs.astral.sh/uv/), actionlint, shellcheck and zizmor in the versions of `mise.toml`. uv runs the dev tools (pytest, ruff, mypy, coverage) from the `dev` group of `pyproject.toml`. `make lint` also needs Node for `npx prettier`, and `make compat` needs Go.
+
+```sh
+mise install
+make lint      # prettier, ruff check, ruff format --check, mypy
+make format    # ruff fix and format, prettier --write
+make test      # unit tests
+make coverage  # unit tests with line and branch coverage, fails below 100%
+make compat    # checks against the go command and golang.org/x/mod (needs Go)
+make actions   # actionlint, shellcheck and zizmor
+make bench     # build benchmark with many large versions
+```
+
+## Tests
+
+The unit tests in `tests/unit/` run against a fake HTTP server (`tests/unit/conftest.py`) and never reach GitHub or the Go services. `tests/compat/` checks the zip rules and hashes against `golang.org/x/mod`, and `tests/compat/e2e.sh` resolves modules from a built site with the go command, served on loopback, with `GOSUMDB=off`.
+
+Coverage must stay at 100% of lines and branches; `make coverage` checks it.
+
+## The public Go services
+
+Anything that proxy.golang.org or sum.golang.org is asked for once is recorded for good: the proxy caches the version, and the checksum database adds it to its public, append-only log. Never request test modules or test versions from them, also not by hand with `go get` and default settings. Test with `GOPROXY` pointing to a local or test site and `GOSUMDB=off` or `GONOSUMDB`, like `tests/compat/e2e.sh` and `.github/workflows/e2e-pages.yml` do.
+
+## Project rules
+
+- Standard library only. The actions run on the runner's Python with nothing installed. Don't add runtime dependencies.
+- Python 3.10 is the oldest supported version. Don't use newer syntax or modules.
+- `mypy --strict` must pass.
+- Inputs reach the code as `INPUT_<NAME>` environment variables, set in the `env` of each action step. Never put `${{ }}` expressions into `run` scripts.
+- Compatibility with the go command comes first. Zip rules and hashes follow `golang.org/x/mod`. When changing them, extend `tests/compat`.
+- `action.yml` at the root repeats `build/action.yml` for the Marketplace, which lists only the root action. Only the path of `run.sh` differs. Change both.
+- Docs describe the problem and the action in general terms, without references to specific projects.
+
+## CI
+
+`.github/workflows/test.yml` runs every job after the `boarding-gate` queue and fails it if the queue failed, as a run waiting for its turn likely needs a rebase anyway. On pull requests, the `changes` job (`dorny/paths-filter`) decides whether the unit tests run. The Go compatibility, action and benchmark jobs only run after the unit tests passed. When the code or the tests start depending on another file, add it to that filter, or the tests silently skip.
+
+## Commits
+
+Commit messages and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org/):
+
+- `feat:` for new behavior of the actions or the tool.
+- `fix:` for bugs in the actions or the tool.
+- `chore:` for tooling, CI and dev dependencies.
+- `docs:` for documentation.
+
+Pull requests are merged by squash or rebase. A squash merge uses the pull request title as the commit message, and a rebase merge keeps every commit, so the title and every commit must be conventional commits. `.github/workflows/pr-conventional-title.yml` checks the title. release-please creates the releases, and the publish workflow moves the major version tag (`v1`) to each release.

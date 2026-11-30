@@ -1,4 +1,8 @@
-# Contributing
+# Notes for coding agents
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) first: its rules for setup, tests and commits apply to agents too.
+
+@CONTRIBUTING.md
 
 ## Layout
 
@@ -20,31 +24,6 @@
 | `├ pack.py`, `cli.py`   | pack command and command line                                                   |
 | `tests/unit/`           | pytest tests, with a fake HTTP server in `conftest.py`                          |
 | `tests/compat/`         | checks against the go command and `golang.org/x/mod`                            |
+| `tests/e2e/module/`     | test module that `e2e-pages.yml` publishes to the Pages site of this repository |
+| `tests/bench/`          | build benchmark                                                                 |
 | `docs/`                 | documentation                                                                   |
-
-## Rules
-
-- **Standard library only.** The actions run on the runner's Python with nothing installed. Don't add runtime dependencies. Dev tools (pytest, ruff, mypy, coverage) are in the `dev` group of `pyproject.toml`.
-- **Python 3.10** is the oldest supported version. Don't use newer syntax or modules.
-- **Types:** `mypy --strict` must pass.
-- **Inputs** reach the code as `INPUT_<NAME>` environment variables, set in the `env` of each action step. Never put `${{ }}` expressions into `run` scripts.
-- **Compatibility with the go command** comes first. Zip rules and hashes follow `golang.org/x/mod`. When changing them, extend `tests/compat`.
-- Docs describe the problem and the action in general terms, without references to specific projects.
-
-## Development
-
-[uv](https://docs.astral.sh/uv/) runs the dev tools, [mise](https://mise.jdx.dev/) installs uv and the others. Their versions are only in `mise.toml`.
-
-```sh
-make lint      # ruff, mypy, actionlint, zizmor, prettier
-make test      # unit tests
-make coverage  # unit tests with coverage, fails below 100%
-make compat    # needs Go
-make bench     # build benchmark with many large versions
-```
-
-CI (`.github/workflows/test.yml`): every job waits for boarding-gate and fails if it failed, as a run waiting for its turn likely needs a rebase anyway. On pull requests, the `changes` job (`dorny/paths-filter`) decides whether the unit tests run. The Go compatibility, action and benchmark jobs only run after the unit tests passed. When the code or the tests start depending on another file, add it to that filter, or the tests silently skip.
-
-## Commits
-
-Conventional commits. `fix:` is for bugs in the actions or the tool, `feat:` for new behavior, `chore:` for tooling, CI and dev dependencies, `docs:` for documentation. release-please creates the releases and moves the `v1` tag.

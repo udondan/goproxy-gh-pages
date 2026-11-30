@@ -326,6 +326,10 @@ GOPROXY=http://localhost:8000/go GOSUMDB=off go get octo.github.io/widgets/clien
 - [Security](docs/security.md)
 - [Alternatives](docs/alternatives.md)
 
+## Security and contributing
+
+See [SECURITY.md](https://github.com/udondan/goproxy-gh-pages/blob/main/SECURITY.md) for how to report a vulnerability and [CONTRIBUTING.md](https://github.com/udondan/goproxy-gh-pages/blob/main/CONTRIBUTING.md) for how to work on the project.
+
 ## License
 
 [Apache-2.0](LICENSE)

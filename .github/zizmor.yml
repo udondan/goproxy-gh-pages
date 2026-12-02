@@ -8,6 +8,7 @@ rules:
         "actions/*": ref-pin
         "github/*": ref-pin
         "udondan/boarding-gate/*": ref-pin
+        "udondan/codex-review-gate": ref-pin
         "*": hash-pin
   # The actions of this repository are tested from the checkout with `uses: ./<action>`. actionlint
   # doesn't know the `$/` syntax yet.

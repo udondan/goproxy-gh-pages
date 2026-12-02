@@ -39,6 +39,8 @@ Anything that proxy.golang.org or sum.golang.org is asked for once is recorded f
 
 `.github/workflows/test.yml` runs every job after the `boarding-gate` queue and fails it if the queue failed, as a run waiting for its turn likely needs a rebase anyway. On pull requests, the `changes` job (`dorny/paths-filter`) decides whether the unit tests run. The Go compatibility, action and benchmark jobs only run after the unit tests passed. When the code or the tests start depending on another file, add it to that filter, or the tests silently skip.
 
+CodeQL (`.github/workflows/codeql.yml`) runs from `test.yml`, one analysis per language, each only when its `codeql-<language>` filter matches. The `required` job covers it: a skipped analysis passes, and an analysis fails on an alert of severity `error` or of security severity high or above.
+
 ## Commits
 
 Commit messages and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org/):

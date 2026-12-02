@@ -69,7 +69,8 @@ jobs:
             codeql-actions:
               - .github/workflows/**
               - .github/actions/**
-              - action.yml
+              - '**/action.yml'
+              - '**/action.yaml'
               - .github/workflows/codeql.yml
               - .github/scripts/check-codeql-results.sh
             codeql-go:

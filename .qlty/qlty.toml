@@ -109,3 +109,17 @@ set.ignored = true
 [[triage]]
 match.rules = ["yamllint:quoted-strings"]
 set.ignored = true
+
+# Line length, comment spacing and the document start marker are YAML
+# formatting that prettier already owns, so yamllint only duplicates it.
+[[triage]]
+match.rules = ["yamllint:line-length"]
+set.ignored = true
+
+[[triage]]
+match.rules = ["yamllint:comments"]
+set.ignored = true
+
+[[triage]]
+match.rules = ["yamllint:document-start"]
+set.ignored = true

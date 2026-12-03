@@ -1,3 +1,6 @@
+# bash so the qlty recipe can use `set -o pipefail`.
+SHELL := bash
+
 PRETTIER := npx --yes prettier@3.9.10
 
 .PHONY: lint format prettier test coverage compat bench actions qlty hooks all
@@ -39,9 +42,11 @@ actions:
 # The qlty checks of CI: the plugins over every file and the code smells that
 # are new against origin/main, like the pre-commit hook and the pull request.
 # qlty smells exits 0 even when it reports smells, so the count gates instead.
+# bash with pipefail, so a failure of qlty or jq aborts instead of passing.
 qlty:
 	qlty check --all
-	@count=$$(qlty smells --upstream origin/main --json --quiet 2>/dev/null | jq length); \
+	@set -euo pipefail; \
+		count=$$(qlty smells --upstream origin/main --json --quiet 2>/dev/null | jq length); \
 		if [ "$$count" -gt 0 ]; then \
 			qlty smells --upstream origin/main --no-snippets; \
 			echo "qlty found $$count new code smell(s) compared to origin/main" >&2; \

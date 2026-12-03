@@ -10,6 +10,7 @@
 [![Marketplace](https://img.shields.io/badge/marketplace-goproxy--gh--pages-blue?logo=github)](https://github.com/marketplace/actions/go-module-proxy-on-github-pages)
 [![Test](https://github.com/udondan/goproxy-gh-pages/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/udondan/goproxy-gh-pages/actions/workflows/test.yml?query=branch%3Amain)
 [![Coverage](https://codecov.io/gh/udondan/goproxy-gh-pages/graph/badge.svg)](https://codecov.io/gh/udondan/goproxy-gh-pages)
+[![Maintainability](https://qlty.sh/gh/udondan/projects/goproxy-gh-pages/maintainability.svg)](https://qlty.sh/gh/udondan/projects/goproxy-gh-pages)
 [![License](https://img.shields.io/github/license/udondan/goproxy-gh-pages)](LICENSE)
 
 Publish Go modules from GitHub Pages as a static Go module proxy, without committing the module source to a repository.

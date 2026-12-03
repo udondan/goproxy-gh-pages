@@ -1,8 +1,8 @@
 PRETTIER := npx --yes prettier@3.9.10
 
-.PHONY: lint format prettier test coverage compat bench actions all
+.PHONY: lint format prettier test coverage compat bench actions qlty hooks all
 
-all: lint test compat actions
+all: lint test compat actions qlty
 
 lint: prettier
 	uv run ruff check .
@@ -35,3 +35,19 @@ actions:
 	mise exec -- actionlint
 	mise exec -- shellcheck run.sh tests/compat/*.sh
 	mise exec -- zizmor .
+
+# The qlty checks of CI: the plugins over every file and the code smells that
+# are new against origin/main, like the pre-commit hook and the pull request.
+qlty:
+	qlty check --all
+	qlty smells --upstream origin/main --no-snippets
+
+# Links the hooks into the repository's hooks directory, which all worktrees
+# share. The links point to the main checkout's copies of the scripts.
+hooks:
+	@hooks="$$(git rev-parse --path-format=absolute --git-common-dir)/hooks" && \
+		mkdir -p "$$hooks" && \
+		for hook in pre-commit; do \
+			ln -sf "../../.githooks/$$hook" "$$hooks/$$hook" && \
+			echo "installed $$hooks/$$hook"; \
+		done

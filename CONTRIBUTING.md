@@ -2,18 +2,26 @@
 
 ## Setup
 
-[mise](https://mise.jdx.dev/) installs [uv](https://docs.astral.sh/uv/), actionlint, shellcheck and zizmor in the versions of `mise.toml`. uv runs the dev tools (pytest, ruff, mypy, coverage) from the `dev` group of `pyproject.toml`. `make lint` also needs Node for `npx prettier`, and `make compat` needs Go.
+[mise](https://mise.jdx.dev/) installs [uv](https://docs.astral.sh/uv/), actionlint, shellcheck, zizmor and [qlty](https://docs.qlty.sh/cli/quickstart) in the versions of `mise.toml`. uv runs the dev tools (pytest, ruff, mypy, coverage) from the `dev` group of `pyproject.toml`. `make lint` also needs Node for `npx prettier`, `make compat` needs Go, and `make qlty` needs `jq`.
 
 ```sh
 mise install
+make hooks     # install the git hooks (see below)
 make lint      # prettier, ruff check, ruff format --check, mypy
 make format    # ruff fix and format, prettier --write
 make test      # unit tests
 make coverage  # unit tests with line and branch coverage, fails below 100%
 make compat    # checks against the go command and golang.org/x/mod (needs Go)
 make actions   # actionlint, shellcheck and zizmor
+make qlty      # qlty plugins over every file and new code smells (needs jq)
 make bench     # build benchmark with many large versions
 ```
+
+`make hooks` installs a `pre-commit` hook that runs the qlty checks of CI
+(`qlty check --all` and the code smells that are new against `origin/main`), so
+findings show up locally instead of on the pull request. It links
+`.githooks/pre-commit` into the repository's shared hooks directory, so every
+worktree uses it. The hook needs `qlty` and `jq` on the `PATH`.
 
 ## Tests
 
@@ -38,6 +46,8 @@ Anything that proxy.golang.org or sum.golang.org is asked for once is recorded f
 ## CI
 
 `.github/workflows/test.yml` runs every job after the `boarding-gate` queue and fails it if the queue failed, as a run waiting for its turn likely needs a rebase anyway. On pull requests, the `changes` job (`dorny/paths-filter`) decides whether the unit tests run. The Go compatibility, action and benchmark jobs only run after the unit tests passed. When the code or the tests start depending on another file, add it to that filter, or the tests silently skip.
+
+The `qlty` job runs on every change, like `lint` and `workflows`: it lints every file with the qlty plugins and, on pull requests, fails on code smells that are new against `main`. The pre-commit hook runs the same checks locally. It is part of the `required` job.
 
 CodeQL (`.github/workflows/codeql.yml`) runs from `test.yml`, one analysis per language, each only when its `codeql-<language>` filter matches. The `required` job covers it: a skipped analysis passes, and an analysis fails on an open alert of severity `error` or of security severity high or above. Fix such an alert, or dismiss a false positive on GitHub with its reason (for example "used in tests"): a dismissed alert no longer blocks.
 

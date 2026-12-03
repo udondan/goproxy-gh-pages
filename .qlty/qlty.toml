@@ -95,6 +95,11 @@ drivers = ["lint"]
 [[plugin]]
 name = "bandit"
 
+# No golangci-lint: there is no production Go here, only test fixtures
+# (tests/compat compatibility checks against golang.org/x/mod, tests/e2e/module a
+# tiny fixture module). Linting fixture code adds noise, not quality, so a Go
+# linter is deliberately not enabled.
+
 # The docs wrap prose in long lines, which prettier keeps; inline HTML (the
 # README header) and the blank lines around it are intentional, so the line
 # length, inline HTML and consecutive blank line rules only add noise.

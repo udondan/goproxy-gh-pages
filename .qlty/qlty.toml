@@ -74,6 +74,27 @@ name = "yamllint"
 [[plugin]]
 name = "markdownlint"
 
+# Shell linting and formatting over run.sh, scripts/*.sh, tests/compat/*.sh and
+# .github/scripts/*.sh. shellcheck already ran in the `actions` mise task; as a
+# qlty plugin it also gates on pull requests, and shfmt adds formatting.
+[[plugin]]
+name = "shellcheck"
+
+[[plugin]]
+name = "shfmt"
+
+# ruff format already runs through the `lint`/`format` mise tasks; restrict the
+# qlty plugin to the lint driver so it does not compete with that formatter. The
+# lint rules come from the rich ruff config in pyproject.toml.
+[[plugin]]
+name = "ruff"
+drivers = ["lint"]
+
+# bandit is a separate security scanner; it is kept alongside ruff's S rules as
+# defense in depth, the same way gitleaks and trufflehog complement each other.
+[[plugin]]
+name = "bandit"
+
 # The docs wrap prose in long lines, which prettier keeps; inline HTML (the
 # README header) and the blank lines around it are intentional, so the line
 # length, inline HTML and consecutive blank line rules only add noise.
@@ -122,4 +143,26 @@ set.ignored = true
 
 [[triage]]
 match.rules = ["yamllint:document-start"]
+set.ignored = true
+
+# bandit overlaps with ruff's flake8-bandit (S) rules, which pyproject.toml
+# already tunes. The test suite leans on asserts and fixture credentials, which
+# ruff waives for tests/** (S101/S104/S105/S106/S108/S311); bandit flags the same
+# patterns, so it stays off the tests rather than duplicating that decision.
+[[exclude]]
+plugins = ["bandit"]
+file_patterns = ["tests/**"]
+
+# In the tool itself the remaining bandit findings are the subprocess call to
+# `git log` (B404/B603/B607) and `random` for jitter (B311) and urllib with
+# input URLs (B310) — all intentional and already waived by ruff's global S
+# ignores (S603/S607/S311/S310). B404 is the import behind that git call.
+[[triage]]
+match.rules = [
+  "bandit:B310",
+  "bandit:B311",
+  "bandit:B404",
+  "bandit:B603",
+  "bandit:B607",
+]
 set.ignored = true

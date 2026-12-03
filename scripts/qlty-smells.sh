@@ -7,7 +7,7 @@ set -euo pipefail
 
 count=$(qlty smells --upstream origin/main --json --quiet 2>/dev/null | jq length)
 if [ "$count" -gt 0 ]; then
-    qlty smells --upstream origin/main --no-snippets
-    echo "qlty found $count new code smell(s) compared to origin/main" >&2
-    exit 1
+	qlty smells --upstream origin/main --no-snippets
+	echo "qlty found $count new code smell(s) compared to origin/main" >&2
+	exit 1
 fi

@@ -2,22 +2,22 @@
 
 ## Setup
 
-[mise](https://mise.jdx.dev/) installs [uv](https://docs.astral.sh/uv/), actionlint, shellcheck, zizmor and [qlty](https://docs.qlty.sh/cli/quickstart) in the versions of `mise.toml`. uv runs the dev tools (pytest, ruff, mypy, coverage) from the `dev` group of `pyproject.toml`. `make lint` also needs Node for `npx prettier`, `make compat` needs Go, and `make qlty` needs `jq`.
+[mise](https://mise.jdx.dev/) installs [uv](https://docs.astral.sh/uv/), actionlint, shellcheck, zizmor and [qlty](https://docs.qlty.sh/cli/quickstart) in the versions of `mise.toml` and runs the tasks below. uv runs the dev tools (pytest, ruff, mypy, coverage) from the `dev` group of `pyproject.toml`. `mise run lint` also needs Node for `npx prettier`, `mise run compat` needs Go, and `mise run qlty` needs `jq`. `mise tasks` lists all tasks.
 
 ```sh
 mise install
-make hooks     # install the git hooks (see below)
-make lint      # prettier, ruff check, ruff format --check, mypy
-make format    # ruff fix and format, prettier --write
-make test      # unit tests
-make coverage  # unit tests with line and branch coverage, fails below 100%
-make compat    # checks against the go command and golang.org/x/mod (needs Go)
-make actions   # actionlint, shellcheck and zizmor
-make qlty      # qlty plugins over every file and new code smells (needs jq)
-make bench     # build benchmark with many large versions
+mise run hooks     # install the git hooks (see below)
+mise run lint      # prettier, ruff check, ruff format --check, mypy
+mise run format    # ruff fix and format, prettier --write
+mise run test      # unit tests
+mise run coverage  # unit tests with line and branch coverage, fails below 100%
+mise run compat    # checks against the go command and golang.org/x/mod (needs Go)
+mise run actions   # actionlint, shellcheck and zizmor
+mise run qlty      # qlty plugins over every file and new code smells (needs jq)
+mise run bench     # build benchmark with many large versions
 ```
 
-`make hooks` installs a `pre-commit` hook that runs the qlty checks of CI
+`mise run hooks` installs a `pre-commit` hook that runs the qlty checks of CI
 (`qlty check --all` and the code smells that are new against `origin/main`), so
 findings show up locally instead of on the pull request. It links
 `.githooks/pre-commit` into the repository's shared hooks directory, so every
@@ -27,7 +27,7 @@ worktree uses it. The hook needs `qlty` and `jq` on the `PATH`.
 
 The unit tests in `tests/unit/` run against a fake HTTP server (`tests/unit/conftest.py`) and never reach GitHub or the Go services. `tests/compat/` checks the zip rules and hashes against `golang.org/x/mod`, and `tests/compat/e2e.sh` resolves modules from a built site with the go command, served on loopback, with `GOSUMDB=off`.
 
-Coverage must stay at 100% of lines and branches; `make coverage` checks it.
+Coverage must stay at 100% of lines and branches; `mise run coverage` checks it.
 
 ## The public Go services
 

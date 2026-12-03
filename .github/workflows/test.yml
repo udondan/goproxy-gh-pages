@@ -96,7 +96,6 @@ jobs:
               - pyproject.toml
               - uv.lock
               - mise.toml
-              - Makefile
               - codecov.yml
               - .github/workflows/test.yml
 
@@ -130,7 +129,11 @@ jobs:
         run: uv run mypy
 
       - name: prettier
-        run: make prettier
+        run: mise run prettier
+        env:
+          # The job installed only uv; the prettier task runs through npx and
+          # needs no mise tool, so don't let the run install the rest.
+          MISE_TASK_RUN_AUTO_INSTALL: false
 
   unit:
     name: Unit tests (Python ${{ matrix.python }}, ${{ matrix.os }})
@@ -242,8 +245,16 @@ jobs:
           go-version-file: tests/compat/go.mod
           cache-dependency-path: tests/compat/go.sum
 
+      # For `mise run`. The compat task uses Go from setup-go, no mise tool.
+      - uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
+        with:
+          install: false
+
       - name: Test
-        run: make compat
+        run: mise run compat
+        env:
+          # No mise tool is needed; Go comes from setup-go.
+          MISE_TASK_RUN_AUTO_INSTALL: false
 
   # The actions as users run them: with the Python of the runner, nothing installed
   action:
@@ -342,7 +353,10 @@ jobs:
           install_args: uv
 
       - name: Benchmark
-        run: make bench
+        run: mise run bench
+        env:
+          # The job installed only uv, which is all the bench task needs.
+          MISE_TASK_RUN_AUTO_INSTALL: false
 
   workflows:
     needs: boarding-gate

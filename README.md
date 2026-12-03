@@ -167,7 +167,7 @@ modules: |
 With `merge: true` the build adds its files to whatever is in the output directory already, such as a documentation site built in an earlier step. An existing index page and 404 page are kept.
 
 ```yaml
-- run: make docs # writes _site
+- run: ./build-site.sh # your own build that writes _site
 - uses: udondan/goproxy-gh-pages/build@v1
   with:
     merge: true

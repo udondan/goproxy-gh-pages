@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs the qlty checks of CI before a commit, so findings show up locally
-# instead of on the pull request. Install with `make hooks`.
+# instead of on the pull request. Install with `mise run hooks`.
 set -euo pipefail
 
 if ! command -v qlty >/dev/null; then

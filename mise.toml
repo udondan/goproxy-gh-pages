@@ -7,6 +7,78 @@ actionlint = "1.7.12"
 # The runner's own shellcheck is older and reports differently. actionlint runs it over every `run:` block.
 shellcheck = "0.11.0"
 zizmor = "1.32.0"
-# The qlty CLI for the pre-commit hook and `make qlty`. CI installs it with the
-# qlty-action, so this version is only for local runs.
+# The qlty CLI for the pre-commit hook and the `qlty` task. CI installs it with
+# the qlty-action, so this version is only for local runs.
 "github:qltysh/qlty" = "0.676.0"
+
+[vars]
+# prettier runs through npx, so it needs no mise tool, only Node on the PATH.
+prettier = "npx --yes prettier@3.9.10 --log-level warn"
+
+[tasks.lint]
+description = "prettier --check, ruff check, ruff format --check, mypy"
+depends = ["prettier"]
+run = [
+  "uv run ruff check .",
+  "uv run ruff format --check .",
+  "uv run mypy",
+]
+
+[tasks.format]
+description = "ruff check --fix, ruff format, prettier --write"
+run = [
+  "uv run ruff check --fix .",
+  "uv run ruff format .",
+  "{{vars.prettier}} --write '**/*.{md,yml,yaml,json}'",
+]
+
+[tasks.prettier]
+description = "prettier --check over the docs and config files"
+run = "{{vars.prettier}} --check '**/*.{md,yml,yaml,json}'"
+
+[tasks.test]
+description = "unit tests"
+run = "uv run pytest"
+
+[tasks.coverage]
+description = "unit tests with line and branch coverage, fails below 100%"
+run = [
+  "uv run coverage run -m pytest",
+  "uv run coverage report",
+]
+
+[tasks.compat]
+description = "checks against the go command and golang.org/x/mod (needs Go)"
+run = [
+  "cd tests/compat && go test ./...",
+  "bash tests/compat/e2e.sh",
+]
+
+[tasks.bench]
+description = "build benchmark with many large versions"
+run = "uv run python tests/bench/bench.py --versions 30 --size-mb 10"
+
+[tasks.actions]
+description = "actionlint, shellcheck and zizmor"
+run = [
+  "mise exec -- actionlint",
+  "mise exec -- shellcheck run.sh scripts/*.sh tests/compat/*.sh",
+  "mise exec -- zizmor .",
+]
+
+# The qlty checks of CI: the plugins over every file and the code smells that
+# are new against origin/main, like the pre-commit hook and the pull request.
+[tasks.qlty]
+description = "qlty plugins over every file and new code smells (needs jq)"
+run = [
+  "qlty check --all",
+  "bash scripts/qlty-smells.sh",
+]
+
+[tasks.hooks]
+description = "install the git hooks as symlinks into the shared hooks directory"
+run = "bash scripts/install-hooks.sh"
+
+[tasks.all]
+description = "lint, test, compat, actions and qlty"
+depends = ["lint", "test", "compat", "actions", "qlty"]

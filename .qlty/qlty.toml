@@ -64,3 +64,48 @@ mode = "block"
 [[source]]
 name = "default"
 default = true
+
+[[plugin]]
+name = "gitleaks"
+
+[[plugin]]
+name = "yamllint"
+
+[[plugin]]
+name = "markdownlint"
+
+# The docs wrap prose in long lines, which prettier keeps; inline HTML (the
+# README header) and the blank lines around it are intentional, so the line
+# length, inline HTML and consecutive blank line rules only add noise.
+[[triage]]
+match.rules = ["markdownlint:MD013"]
+set.ignored = true
+
+[[triage]]
+match.rules = ["markdownlint:MD033"]
+set.ignored = true
+
+[[triage]]
+match.rules = ["markdownlint:MD012"]
+set.ignored = true
+
+# The release-please CHANGELOG repeats section headings like "Features" across
+# versions and is machine-generated, so its duplicate-heading and formatting
+# findings don't apply.
+[[triage]]
+match.rules = ["markdownlint:MD024"]
+set.ignored = true
+
+[[exclude]]
+plugins = ["markdownlint"]
+file_patterns = ["CHANGELOG.md"]
+
+# GitHub Actions uses the `on:` key, which yamllint reads as the truthy value
+# "on"; the quoting of strings is a matter of style prettier already handles.
+[[triage]]
+match.rules = ["yamllint:truthy"]
+set.ignored = true
+
+[[triage]]
+match.rules = ["yamllint:quoted-strings"]
+set.ignored = true

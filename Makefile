@@ -38,9 +38,15 @@ actions:
 
 # The qlty checks of CI: the plugins over every file and the code smells that
 # are new against origin/main, like the pre-commit hook and the pull request.
+# qlty smells exits 0 even when it reports smells, so the count gates instead.
 qlty:
 	qlty check --all
-	qlty smells --upstream origin/main --no-snippets
+	@count=$$(qlty smells --upstream origin/main --json --quiet 2>/dev/null | jq length); \
+		if [ "$$count" -gt 0 ]; then \
+			qlty smells --upstream origin/main --no-snippets; \
+			echo "qlty found $$count new code smell(s) compared to origin/main" >&2; \
+			exit 1; \
+		fi
 
 # Links the hooks into the repository's hooks directory, which all worktrees
 # share. The links point to the main checkout's copies of the scripts.

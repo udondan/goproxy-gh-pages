@@ -20,8 +20,9 @@ mise run bench     # build benchmark with many large versions
 `mise run hooks` installs a `pre-commit` hook that runs the qlty checks of CI
 (`qlty check --all` and the code smells that are new against `origin/main`), so
 findings show up locally instead of on the pull request. It links
-`.githooks/pre-commit` into the repository's shared hooks directory, so every
-worktree uses it. The hook needs `qlty` and `jq` on the `PATH`.
+`.githooks/pre-commit.sh` into the repository's shared hooks directory as
+`pre-commit`, so every worktree uses it. The hook needs `qlty` and `jq` on the
+`PATH`.
 
 ## Tests
 

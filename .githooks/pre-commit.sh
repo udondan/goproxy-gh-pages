@@ -4,8 +4,8 @@
 set -euo pipefail
 
 if ! command -v qlty >/dev/null; then
-    echo "qlty is not installed, see https://docs.qlty.sh/cli/quickstart" >&2
-    exit 1
+	echo "qlty is not installed, see https://docs.qlty.sh/cli/quickstart" >&2
+	exit 1
 fi
 
 qlty check --all
@@ -14,7 +14,7 @@ qlty check --all
 upstream=origin/main
 smells=$(qlty smells --upstream "$upstream" --json --quiet 2>/dev/null | jq length)
 if [ "$smells" -gt 0 ]; then
-    qlty smells --upstream "$upstream" --no-snippets
-    echo "qlty found $smells new code smell(s) compared to $upstream" >&2
-    exit 1
+	qlty smells --upstream "$upstream" --no-snippets
+	echo "qlty found $smells new code smell(s) compared to $upstream" >&2
+	exit 1
 fi

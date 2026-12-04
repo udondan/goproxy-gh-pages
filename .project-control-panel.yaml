@@ -1,0 +1,3 @@
+exceptions:
+  lint:
+    golangci-lint: No production Go code, only test fixtures (tests/compat, tests/e2e/module); a Go linter is deliberately not enabled, see .qlty/qlty.toml

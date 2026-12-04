@@ -76,8 +76,18 @@ run = [
 ]
 
 [tasks.hooks]
-description = "install the git hooks as symlinks into the shared hooks directory"
-run = "bash scripts/install-hooks.sh"
+description = "Install the git hooks from .githooks as symlinks"
+# The hooks directory is shared by all worktrees; the links point to the main
+# checkout's copies of the scripts.
+run = """
+hooks="$(git rev-parse --path-format=absolute --git-common-dir)/hooks"
+mkdir -p "$hooks"
+for path in .githooks/*; do
+  hook="$(basename "$path")"
+  ln -sf "../../.githooks/$hook" "$hooks/$hook"
+  echo "installed $hooks/$hook"
+done
+"""
 
 [tasks.all]
 description = "lint, test, compat, actions and qlty"

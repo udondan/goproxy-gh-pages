@@ -17,12 +17,24 @@ mise run qlty      # qlty plugins over every file and new code smells (needs jq)
 mise run bench     # build benchmark with many large versions
 ```
 
-`mise run hooks` installs a `pre-commit` hook that runs the qlty checks of CI
-(`qlty check --all` and the code smells that are new against `origin/main`), so
-findings show up locally instead of on the pull request. It links
-`.githooks/pre-commit.sh` into the repository's shared hooks directory as
-`pre-commit`, so every worktree uses it. The hook needs `qlty` and `jq` on the
-`PATH`.
+`mise run hooks` links every script in `.githooks/` into the repository's shared
+hooks directory, so every worktree uses them and findings show up locally
+instead of on the pull request. Run `uv sync` first: the hook needs the `.venv`.
+It also needs `mise`, `uv`, Node (`npx`), [qlty](https://docs.qlty.sh/cli/quickstart)
+and [jq](https://jqlang.org/download/) on the `PATH` and aborts with a hint if
+one is missing. Never bypass the hooks with `--no-verify`.
+
+`pre-commit` runs the fast checks of CI:
+
+- `ruff check`, `ruff format --check` and `mypy`
+- `prettier --check` over the docs and config files
+- `shellcheck` over `run.sh` and `tests/compat/*.sh`
+- `qlty check --all`
+- the code smells that are new against `origin/main` (`scripts/qlty-smells.sh`)
+- `actionlint` and `zizmor --offline`, only when the commit changes `.github/` or `mise.toml`
+
+The tests (unit tests with coverage, the Go compatibility tests) are not part of
+the hook; run `mise run all` before you push.
 
 ## Tests
 

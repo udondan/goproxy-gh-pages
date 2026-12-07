@@ -5,7 +5,15 @@
 # passing.
 set -euo pipefail
 
-count=$(qlty smells --upstream origin/main --json --quiet 2>/dev/null | jq length)
+if ! git rev-parse --verify --quiet origin/main >/dev/null; then
+	echo "origin/main is missing; run git fetch origin" >&2
+	exit 1
+fi
+if ! smells_json=$(qlty smells --upstream origin/main --json --quiet); then
+	echo "qlty smells --upstream origin/main failed" >&2
+	exit 1
+fi
+count=$(jq length <<<"$smells_json")
 if [ "$count" -gt 0 ]; then
 	qlty smells --upstream origin/main --no-snippets
 	echo "qlty found $count new code smell(s) compared to origin/main" >&2

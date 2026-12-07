@@ -29,7 +29,7 @@ exclude_patterns = [
   "**/templates/**",
   "**/testdata/**",
   "**/vendor/**",
-  "**/.claude/**",
+  ".claude/**",
   # Python caches and build output.
   "**/__pycache__/**",
   "*.pyc",

@@ -19,7 +19,8 @@ mise run bench     # build benchmark with many large versions
 
 `mise run hooks` links every script in `.githooks/` into the repository's shared
 hooks directory, so every worktree uses them and findings show up locally
-instead of on the pull request. Run `uv sync` first: the hook needs the `.venv` and does not sync it itself, so it works offline.
+instead of on the pull request. Run it again in the main checkout after a hook
+was added. Run `uv sync` first: the hook needs the `.venv` and does not sync it itself, so it works offline.
 It also needs `mise`, `uv`, Node (`npx`), [qlty](https://docs.qlty.sh/cli/quickstart)
 and [jq](https://jqlang.org/download/) on the `PATH` and aborts with a hint if
 one is missing. Never bypass the hooks with `--no-verify`.

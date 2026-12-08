@@ -1,0 +1,106 @@
+[tools]
+# Installed by the Test workflow with jdx/mise-action. The unit tests take the
+# Python versions from their matrix.
+uv = "0.13.8"
+# Workflow linting in test.yml
+actionlint = "1.7.12"
+# The runner's own shellcheck is older and reports differently. actionlint runs it over every `run:` block.
+shellcheck = "0.11.0"
+zizmor = "1.32.0"
+# The qlty CLI for the pre-commit hook and the `qlty` task. CI installs it with
+# the qlty-action, so this version is only for local runs.
+"github:qltysh/qlty" = "0.676.0"
+
+[vars]
+# prettier runs through npx, so it needs no mise tool, only Node on the PATH.
+prettier = "npx --yes prettier@3.9.10 --log-level warn"
+
+[tasks.lint]
+description = "prettier --check, ruff check, ruff format --check, mypy"
+depends = ["prettier"]
+run = [
+  "uv run ruff check .",
+  "uv run ruff format --check .",
+  "uv run mypy",
+]
+
+[tasks.format]
+description = "ruff check --fix, ruff format, prettier --write"
+run = [
+  "uv run ruff check --fix .",
+  "uv run ruff format .",
+  "{{vars.prettier}} --write '**/*.{md,yml,yaml,json}'",
+]
+
+[tasks.prettier]
+description = "prettier --check over the docs and config files"
+run = "{{vars.prettier}} --check '**/*.{md,yml,yaml,json}'"
+
+[tasks.test]
+description = "unit tests"
+run = "uv run pytest"
+
+[tasks.coverage]
+description = "unit tests with line and branch coverage, fails below 100%"
+run = [
+  "uv run coverage run -m pytest",
+  "uv run coverage report",
+]
+
+[tasks.compat]
+description = "checks against the go command and golang.org/x/mod (needs Go)"
+run = [
+  "cd tests/compat && go test ./...",
+  "bash tests/compat/e2e.sh",
+]
+
+[tasks.bench]
+description = "build benchmark with many large versions"
+run = "uv run python tests/bench/bench.py --versions 30 --size-mb 10"
+
+[tasks.actions]
+description = "actionlint, shellcheck and zizmor"
+run = [
+  "mise exec -- actionlint",
+  "mise exec -- shellcheck run.sh scripts/*.sh tests/compat/*.sh",
+  "mise exec -- zizmor .",
+]
+
+# The qlty checks of CI: the plugins over every file and the code smells that
+# are new against origin/main, like the pre-commit hook and the pull request.
+[tasks.qlty]
+description = "qlty plugins over every file and new code smells (needs jq)"
+run = [
+  "qlty check --all",
+  "bash scripts/qlty-smells.sh",
+]
+
+[tasks.hooks]
+description = "Install the git hooks from .githooks as symlinks"
+# The hooks directory is shared by all worktrees; the links point to the main
+# checkout's copies of the scripts. Never set core.hooksPath, it switches off
+# the global hooks.
+run = """
+hooks="$(git rev-parse --path-format=absolute --git-common-dir)/hooks"
+mkdir -p "$hooks"
+for file in .githooks/*; do
+  name="$(basename "$file")"
+  ln -sf "../../.githooks/$name" "$hooks/$name"
+  echo "installed $hooks/$name"
+  # The relative link assumes the git directory is <checkout>/.git, which a
+  # separate git directory (git init --separate-git-dir) breaks.
+  if [ ! -x "$hooks/$name" ]; then
+    echo "warning: $hooks/$name does not resolve to an executable file; the hook will not run (a separate git directory, or the main checkout lacks .githooks/$name)" >&2
+  fi
+done
+# Git ignores the hooks directory when core.hooksPath is set. The hooks then
+# only run if the hooks in that path call the ones installed here.
+path="$(git config --get core.hooksPath || true)"
+if [ -n "$path" ]; then
+  echo "note: core.hooksPath is set to $path; the installed hooks run only if the hooks there call $hooks/<name>" >&2
+fi
+"""
+
+[tasks.all]
+description = "lint, test, compat, actions and qlty"
+depends = ["lint", "test", "compat", "actions", "qlty"]

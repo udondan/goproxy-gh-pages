@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+.coverage
+coverage.xml
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+/_site/
+/dist/
+/.claude/
+# Local qlty cache links
+.qlty/logs
+.qlty/out
+.qlty/plugin_cachedir
+.qlty/results

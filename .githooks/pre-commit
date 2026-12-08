@@ -21,7 +21,7 @@ need qlty https://docs.qlty.sh/cli/quickstart
 need jq https://jqlang.org/download/
 
 if [ ! -d .venv ]; then
-	echo "the dev tools are not installed, run \`uv sync\`" >&2
+	echo "the dev tools are not installed, run 'uv sync'" >&2
 	exit 1
 fi
 

@@ -74,14 +74,18 @@ name = "yamllint"
 [[plugin]]
 name = "markdownlint"
 
-# Shell linting and formatting over run.sh, scripts/*.sh, tests/compat/*.sh and
-# .github/scripts/*.sh. shellcheck already ran in the `actions` mise task; as a
+# Shell linting and formatting over run.sh, scripts/*.sh, tests/compat/*.sh,
+# .github/scripts/*.sh and the git hooks in .githooks/. shellcheck already ran in the `actions` mise task; as a
 # qlty plugin it also gates on pull requests, and shfmt adds formatting.
 [[plugin]]
 name = "shellcheck"
 
 [[plugin]]
 name = "shfmt"
+
+# qlty doesn't detect the git hooks by their shebang, so list them by path.
+[file_types.shell]
+globs = ["*.sh", "*.bash", ".githooks/*"]
 
 # ruff format already runs through the `lint`/`format` mise tasks; restrict the
 # qlty plugin to the lint driver so it does not compete with that formatter. The

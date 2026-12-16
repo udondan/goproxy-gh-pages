@@ -130,17 +130,17 @@ jobs:
           GOPROXY: ${{ needs.publish.outputs.proxy-url }}
         run: |
           set -euo pipefail
-          go list -m -versions "$MODULE" | grep -qw "$VERSION"
+          grep -qw "$VERSION" < <(go list -m -versions "$MODULE")
           test "$(go list -m -json "$MODULE@latest" | jq -r .Version)" = "$VERSION"
           go mod download -json "$MODULE@$VERSION" | jq -e --arg h1 "$H1" '.Sum == $h1'
 
       - name: Check the vanity and external pages
         run: |
           set -euo pipefail
-          curl -fsS "$BASE_URL/vanity/?go-get=1" \
-            | grep -qF 'content="udondan.github.io/goproxy-gh-pages/vanity git https://github.com/udondan/goproxy-gh-pages"'
-          curl -fsS "$BASE_URL/external/?go-get=1" \
-            | grep -qF 'content="udondan.github.io/goproxy-gh-pages/external mod https://proxy.golang.org"'
+          grep -qF 'content="udondan.github.io/goproxy-gh-pages/vanity git https://github.com/udondan/goproxy-gh-pages"' \
+            < <(curl -fsS "$BASE_URL/vanity/?go-get=1")
+          grep -qF 'content="udondan.github.io/goproxy-gh-pages/external mod https://proxy.golang.org"' \
+            < <(curl -fsS "$BASE_URL/external/?go-get=1")
           # paths without a page get the 404 page, which has the go-import tags too
-          curl -sS "$BASE_URL/external/deep/pkg/?go-get=1" \
-            | grep -qF 'content="udondan.github.io/goproxy-gh-pages/external mod https://proxy.golang.org"'
+          grep -qF 'content="udondan.github.io/goproxy-gh-pages/external mod https://proxy.golang.org"' \
+            < <(curl -sS "$BASE_URL/external/deep/pkg/?go-get=1")

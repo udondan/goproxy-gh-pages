@@ -31,7 +31,7 @@ uv run --no-sync mypy
 mise run prettier
 mise exec -- shellcheck run.sh tests/compat/*.sh
 
-if git diff --cached --name-only | grep -qE '^\.github/|^mise\.toml$'; then
+if grep -qE '^\.github/|^mise\.toml$' < <(git diff --cached --name-only); then
 	mise exec -- actionlint
 	mise exec -- zizmor --offline --quiet .
 fi

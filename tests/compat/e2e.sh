@@ -141,14 +141,14 @@ pass "go mod verify"
 page() {
 	curl -fsS "http://127.0.0.1:$port/site/$1"
 }
-page hi/ | grep -q "<meta name=\"go-import\" content=\"$host_module mod http://127.0.0.1/site/go\">" ||
+grep -q "<meta name=\"go-import\" content=\"$host_module mod http://127.0.0.1/site/go\">" < <(page hi/) ||
 	fail "go-import page of $host_module: $(page hi/)"
-page hi/sub/ | grep -q "<meta name=\"go-import\" content=\"$host_module mod http://127.0.0.1/site/go\">" ||
+grep -q "<meta name=\"go-import\" content=\"$host_module mod http://127.0.0.1/site/go\">" < <(page hi/sub/) ||
 	fail "go-import page of $host_module/sub: $(page hi/sub/)"
-page vanity/ | grep -q '<meta name="go-import" content="127.0.0.1/site/vanity git https://github.com/example/vanity">' ||
+grep -q '<meta name="go-import" content="127.0.0.1/site/vanity git https://github.com/example/vanity">' < <(page vanity/) ||
 	fail "vanity page: $(page vanity/)"
-page vanity/ | grep -q '<meta name="go-source"' || fail "vanity page has no go-source: $(page vanity/)"
-page external/ | grep -q '<meta name="go-import" content="127.0.0.1/site/external mod https://proxy.example.com">' ||
+grep -q '<meta name="go-source"' < <(page vanity/) || fail "vanity page has no go-source: $(page vanity/)"
+grep -q '<meta name="go-import" content="127.0.0.1/site/external mod https://proxy.example.com">' < <(page external/) ||
 	fail "external page: $(page external/)"
 pass "go-import pages"
 

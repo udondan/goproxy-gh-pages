@@ -6,7 +6,7 @@ uv = "0.13.15"
 actionlint = "1.7.12"
 # The runner's own shellcheck is older and reports differently. actionlint runs it over every `run:` block.
 shellcheck = "0.11.0"
-zizmor = "1.32.0"
+zizmor = "1.33.1"
 # The qlty CLI for the pre-commit hook and the `qlty` task. CI installs it with
 # the qlty-action, so this version is only for local runs.
 "github:qltysh/qlty" = "0.680.0"

@@ -33,6 +33,7 @@ ignore = [
   "PLR0912", # many branches
   "PLR0913", # many arguments
   "PLR0915", # many statements
+  "PLR0917", # many positional arguments
   "PLR2004", # magic values
   "S310",    # urllib with URLs from inputs is the point
   "S311",    # random is for jitter

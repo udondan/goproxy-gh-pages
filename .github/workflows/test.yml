@@ -115,7 +115,7 @@ jobs:
           persist-credentials: false
 
       # uv from mise.toml
-      - uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           install_args: uv
 
@@ -168,7 +168,7 @@ jobs:
           persist-credentials: false
 
       # uv from mise.toml, Python from the matrix
-      - uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           install_args: uv
 
@@ -246,7 +246,7 @@ jobs:
           cache-dependency-path: tests/compat/go.sum
 
       # For `mise run`. The compat task uses Go from setup-go, no mise tool.
-      - uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           install: false
 
@@ -348,7 +348,7 @@ jobs:
           persist-credentials: false
 
       # uv from mise.toml
-      - uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           install_args: uv
 
@@ -372,7 +372,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           install_args: actionlint shellcheck zizmor
 

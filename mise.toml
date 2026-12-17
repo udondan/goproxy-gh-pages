@@ -9,7 +9,7 @@ shellcheck = "0.12.0"
 zizmor = "1.32.0"
 # The qlty CLI for the pre-commit hook and the `qlty` task. CI installs it with
 # the qlty-action, so this version is only for local runs.
-"github:qltysh/qlty" = "0.680.0"
+"github:qltysh/qlty" = "0.681.0"
 
 [vars]
 # prettier runs through npx, so it needs no mise tool, only Node on the PATH.
